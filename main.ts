@@ -4,10 +4,13 @@
 // costs ~26 bps in fees, slippage and impact, so this bot never trades big:
 // it buys one minimum-size clip ($100) each time the close dips 5 bps below
 // the trailing peak since its last buy, and sells one clip each time the
-// close rises 10 bps above that clip's own fill price. The dip plus the
-// recovery (which usually overshoots the 10 bps take-profit) is what clears
-// the ~15 bps cost of a $100 clip. Lots are booked only on fills, never on
-// decisions, so a rejected order can never corrupt the book.
+// close rises 30 bps above that clip's own fill price. The take-profit has
+// to be wide on purpose: a $100 clip pays about 15 bps a round trip in
+// fees, slippage and impact, so a 10 bps target would lose money on every
+// winning trade before costs. At 30 bps the winners clear the cost with
+// margin, and the recovery that triggers a sale usually overshoots the
+// target, which is where the profit comes from. Lots are booked only on
+// fills, never on decisions, so a rejected order can never corrupt the book.
 //
 // Deterministic: every decision is a pure function of the bars and fills
 // seen so far. No clock, no network, no randomness.
@@ -25,7 +28,7 @@ const CLIP_USDC = 100_000_000n;
 /** Buy when the close falls this far below the trailing peak. */
 const DIP_BPS = 5n;
 /** Sell a clip when the close rises this far above its fill price. */
-const TAKE_BPS = 10n;
+const TAKE_BPS = 30n;
 /** Slippage cap on every order, 1% past the close it was decided on. */
 const MAX_SLIPPAGE_BPS = 100;
 const BPS = 10_000n;
